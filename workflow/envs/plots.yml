@@ -22,3 +22,5 @@ dependencies:
     - r-tidyverse
     - r-lubridate
     - r-cowplot
+    - r-sandwich
+    - r-lmtest
