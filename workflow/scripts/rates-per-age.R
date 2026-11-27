@@ -53,29 +53,6 @@ df$Resultfetus1= factor(df$Resultfetus1, levels= c('Implantation failure', 'Bioc
 
 
 
-### Descriptive characteristics
-
-x= d %>%
-  tbl_summary(
-    include = c(maternal_age, year_transfer, gest_duration), # your continuous variables
-statistic = list(all_continuous() ~ "{mean} ± {sd}"),
-digits = list(everything() ~ c(2))) %>%
-  add_ci(method = list(all_continuous() ~ "t.test")) %>%
-  gtsummary::modify_header(ci_stat_0 ~ "**95% CI**")
-
-
-x1= d %>%
-  tbl_summary(
-    include = c(Incubationdays, implantation_failure, misc, early_miscarriage),
-    statistic = list(all_categorical() ~ "{n} ({p}%)"),
-digits = list(everything() ~ c(0, 2))) %>%
-  add_ci(method = list(all_categorical() ~ "wilson")) %>%
-  gtsummary::modify_header(ci_stat_0 ~ "**95% CI**")
-
-
-
-x= bind_rows(as.data.frame(x), as.data.frame(x1))
-fwrite(x, snakemake@output[[3]], sep= '\t')
 
 # Miscarriage rate
 
@@ -91,7 +68,7 @@ ifelse(trunc(maternal_age)> 43, 44, trunc(maternal_age)))) %>%
 
 names(misc_by_age)[1]= 'maternal_age'
 
-misc_by_age$outcome= 'Miscarriage'
+misc_by_age$outcome= 'Pregnancy loss'
 misc_by_age= rbind(misc_by_age, imp_by_age)
 
 misc_by_age$maternal_age= ifelse(misc_by_age$maternal_age== 20, '<=20', ifelse(misc_by_age$maternal_age== 44,
@@ -123,25 +100,4 @@ p1= ggplot(misc_by_age, aes(x= factor(maternal_age), y= p_hat, colour= outcome, 
 ggsave(snakemake@output[[1]], p1, width= 88, height= 60, units= 'mm')
 
 fwrite(misc_by_age, snakemake@output[[2]], sep= '\t')
-
-x= df %>%
-  tbl_summary(include = c(maternal_age, year_transfer, gest_duration), # your continuous variables
-statistic = list(all_continuous() ~ "{mean} ± {sd}"),
-digits = list(everything() ~ c(2))) %>%
-  add_ci(method = list(all_continuous() ~ "t.test")) %>%
-  gtsummary::modify_header(ci_stat_0 ~ "**95% CI**")
-
-
-x1= df %>%
-  tbl_summary(
-    include = c(Incubationdays, implantation_failure, misc, early_miscarriage),
-    statistic = list(all_categorical() ~ "{n} ({p}%)"),
-digits = list(everything() ~ c(0, 2))) %>%
-  add_ci(method = list(all_categorical() ~ "wilson")) %>%
-  gtsummary::modify_header(ci_stat_0 ~ "**95% CI**")
-
-
-
-x= bind_rows(as.data.frame(x), as.data.frame(x1))
-fwrite(x, snakemake@output[[4]], sep= '\t')
 

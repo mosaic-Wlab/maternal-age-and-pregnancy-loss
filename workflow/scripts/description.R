@@ -24,9 +24,14 @@ d$early_miscarriage= ifelse(is.na(d$misc) | is.na(d$gest_duration), NA, ifelse(d
 d$cat_prev_misc= with(d, ifelse(is.na(prev_misc), NA, ifelse(prev_misc>= 3, 3, prev_misc)))
 d$Oocytowndonated= ifelse(d$Oocytowndonated== '', NA, d$Oocytowndonated)
 d$Spermowndonated= ifelse(d$Spermowndonated== '', NA, d$Spermowndonated)
-d$Performedtreatmenttype= ifelse(d$Performedtreatmenttype== '', NA, d$Performedtreatmenttype)
+d$Embryofreezetype= ifelse(d$Embryofreezetype == '', 'No', 'Yes')
+d$Performedtreatmenttype= as.character(ifelse(d$Performedtreatmenttype== '', NA, d$Performedtreatmenttype))
 d$liveborn_cat= with(d, ifelse(is.na(liveborn), NA, ifelse(liveborn>= 3, 3, liveborn)))
 
+d$Performedtreatmenttype <- as.factor(
+  na_if(trimws(as.character(d$Performedtreatmenttype)), "")
+)
+print(table(d$Performedtreatmenttype))
 d$gest_duration= ifelse(d$gest_duration<= 15, NA, d$gest_duration)
 
 d$Resultfetus1= with(d, ifelse(Resultfetus1== 'Biokemisk graviditet', 'Biochemical loss',
@@ -42,8 +47,10 @@ d$Resultfetus1= factor(d$Resultfetus1, levels= c('Implantation failure', 'Bioche
                                                  'Liveborn'))
 
 
-df= filter(d, Resultfetus1 != '', gest_duration > 15, !is.na(gest_duration), !is.na(maternal_age),
-           !is.na(misc), !is.na(prev_misc))
+d= filter(d, !is.na(maternal_age), !is.na(prev_misc))#, gest_duration > 15, !is.na(gest_duration), !is.na(maternal_age),
+
+df= filter(d, Resultfetus1 != 'Implantation failure', !is.na(maternal_age), !is.na(prev_misc))#, gest_duration > 15, !is.na(gest_duration), !is.na(maternal_age),
+#           !is.na(misc), !is.na(prev_misc))
 
 
 if (!grepl('tertiles|multiple', snakemake@output[[1]])) {
@@ -60,7 +67,7 @@ digits = list(everything() ~ c(2)))
 
 desc_cat_all= d %>%
   tbl_summary(
-    include = c(Incubationdays, implantation_failure, Oocytowndonated, Spermowndonated, Performedtreatmenttype, Embryotreatmenttype, Resultfetus1, misc, early_miscarriage, cat_prev_misc, liveborn_cat, female_infer, male_infer),
+    include = c(Incubationdays, implantation_failure, Oocytowndonated, Spermowndonated, Performedtreatmenttype,Embryofreezetype, Embryotreatmenttype, Resultfetus1, misc, early_miscarriage, cat_prev_misc, liveborn_cat, female_infer, male_infer),
     statistic = list(all_categorical() ~ "{n} ({p})"),
 digits = list(everything() ~ c(2)))
 
@@ -76,7 +83,7 @@ digits = list(everything() ~ c(2)))
 
 desc_cat_succ= df %>%
   tbl_summary(
-    include = c(Incubationdays, implantation_failure, Oocytowndonated, Spermowndonated, Performedtreatmenttype, Embryotreatmenttype, Resultfetus1, misc, early_miscarriage, cat_prev_misc, liveborn_cat, female_infer, male_infer),
+    include = c(Incubationdays, implantation_failure, Oocytowndonated, Spermowndonated, Performedtreatmenttype, Embryofreezetype, Embryotreatmenttype, Resultfetus1, misc, early_miscarriage, cat_prev_misc, liveborn_cat, female_infer, male_infer),
     statistic = list(all_categorical() ~ "{n} ({p})"),
 digits = list(everything() ~ c(2))) 
 
@@ -103,7 +110,7 @@ digits = list(everything() ~ c(2)))
 desc_cat_all1= d %>%
   filter(maternal_tertiles== 1) %>%
   tbl_summary(
-    include = c(Incubationdays, implantation_failure, Oocytowndonated, Spermowndonated, Performedtreatmenttype, Embryotreatmenttype, Resultfetus1, misc, early_miscarriage, cat_prev_misc, liveborn_cat, female_infer, male_infer),
+    include = c(Incubationdays, implantation_failure, Oocytowndonated, Spermowndonated, Performedtreatmenttype, Embryofreezetype, Embryotreatmenttype, Resultfetus1, misc, early_miscarriage, cat_prev_misc, liveborn_cat, female_infer, male_infer),
     statistic = list(all_categorical() ~ "{n} ({p})"),
 digits = list(everything() ~ c(2)))
 
@@ -119,7 +126,7 @@ digits = list(everything() ~ c(2)))
 desc_cat_all2= d %>%
   filter(maternal_tertiles== 2) %>%
   tbl_summary(
-    include = c(Incubationdays, implantation_failure, Oocytowndonated, Spermowndonated, Performedtreatmenttype, Embryotreatmenttype, Resultfetus1, misc, early_miscarriage, cat_prev_misc, liveborn_cat, female_infer, male_infer),
+    include = c(Incubationdays, implantation_failure, Oocytowndonated, Spermowndonated, Performedtreatmenttype, Embryofreezetype, Embryotreatmenttype, Resultfetus1, misc, early_miscarriage, cat_prev_misc, liveborn_cat, female_infer, male_infer),
     statistic = list(all_categorical() ~ "{n} ({p})"),
 digits = list(everything() ~ c(2))) 
 
@@ -134,7 +141,7 @@ digits = list(everything() ~ c(2)))
 desc_cat_all3= d %>%
   filter(maternal_tertiles== 3) %>%
   tbl_summary(
-    include = c(Incubationdays, implantation_failure, Oocytowndonated, Spermowndonated, Performedtreatmenttype, Embryotreatmenttype, Resultfetus1, misc, early_miscarriage, cat_prev_misc, liveborn_cat, female_infer, male_infer),
+    include = c(Incubationdays, implantation_failure, Oocytowndonated, Spermowndonated, Performedtreatmenttype, Embryofreezetype, Embryotreatmenttype, Resultfetus1, misc, early_miscarriage, cat_prev_misc, liveborn_cat, female_infer, male_infer),
     statistic = list(all_categorical() ~ "{n} ({p})"),
 digits = list(everything() ~ c(2)))
 
@@ -153,7 +160,7 @@ digits = list(everything() ~ c(2)))
 desc_cat_succ1= df %>%
   filter(maternal_tertiles== 1) %>%
   tbl_summary(
-    include = c(Incubationdays, implantation_failure, Oocytowndonated, Spermowndonated, Performedtreatmenttype, Embryotreatmenttype, Resultfetus1, misc, early_miscarriage, cat_prev_misc, liveborn_cat, female_infer, male_infer),
+    include = c(Incubationdays, implantation_failure, Oocytowndonated, Spermowndonated, Performedtreatmenttype, Embryofreezetype, Embryotreatmenttype, Resultfetus1, misc, early_miscarriage, cat_prev_misc, liveborn_cat, female_infer, male_infer),
     statistic = list(all_categorical() ~ "{n} ({p})"),
 digits = list(everything() ~ c(2)))
 
@@ -168,7 +175,7 @@ digits = list(everything() ~ c(2)))
 desc_cat_succ2= df %>%
   filter(maternal_tertiles== 2) %>%
   tbl_summary(
-    include = c(Incubationdays, implantation_failure, Oocytowndonated, Spermowndonated, Performedtreatmenttype, Embryotreatmenttype, Resultfetus1, misc, early_miscarriage, cat_prev_misc, liveborn_cat, female_infer, male_infer),
+    include = c(Incubationdays, implantation_failure, Oocytowndonated, Spermowndonated, Performedtreatmenttype, Embryofreezetype, Embryotreatmenttype, Resultfetus1, misc, early_miscarriage, cat_prev_misc, liveborn_cat, female_infer, male_infer),
     statistic = list(all_categorical() ~ "{n} ({p})"),
 digits = list(everything() ~ c(2)))
 
@@ -183,7 +190,7 @@ digits = list(everything() ~ c(2)))
 desc_cat_succ3= df %>%
   filter(maternal_tertiles== 3) %>%
   tbl_summary(
-    include = c(Incubationdays, implantation_failure, Oocytowndonated, Spermowndonated, Performedtreatmenttype, Embryotreatmenttype, Resultfetus1, misc, early_miscarriage, cat_prev_misc, liveborn_cat, female_infer, male_infer),
+    include = c(Incubationdays, implantation_failure, Oocytowndonated, Spermowndonated, Performedtreatmenttype, Embryofreezetype, Embryotreatmenttype, Resultfetus1, misc, early_miscarriage, cat_prev_misc, liveborn_cat, female_infer, male_infer),
     statistic = list(all_categorical() ~ "{n} ({p})"),
 digits = list(everything() ~ c(2)))
 
@@ -237,7 +244,7 @@ digits = list(everything() ~ c(2)))
 
 desc_cat_all= temp_d %>%
   tbl_summary(
-    include = c(Incubationdays, implantation_failure, Oocytowndonated, Spermowndonated, Performedtreatmenttype, Embryotreatmenttype, Resultfetus1, misc, early_miscarriage, cat_prev_misc, liveborn_cat, female_infer, male_infer),
+    include = c(Incubationdays, implantation_failure, Oocytowndonated, Spermowndonated, Performedtreatmenttype, Embryofreezetype, Embryotreatmenttype, Resultfetus1, misc, early_miscarriage, cat_prev_misc, liveborn_cat, female_infer, male_infer),
     statistic = list(all_categorical() ~ "{n} ({p})"),
 digits = list(everything() ~ c(2)))
 
@@ -265,7 +272,7 @@ digits = list(everything() ~ c(2)))
 
 desc_cat_succ= temp_df %>%
   tbl_summary(
-    include = c(Incubationdays, implantation_failure, Oocytowndonated, Spermowndonated, Performedtreatmenttype, Embryotreatmenttype, Resultfetus1, misc, early_miscarriage, cat_prev_misc, liveborn_cat, female_infer, male_infer),
+    include = c(Incubationdays, implantation_failure, Oocytowndonated, Spermowndonated, Performedtreatmenttype, Embryofreezetype, Embryotreatmenttype, Resultfetus1, misc, early_miscarriage, cat_prev_misc, liveborn_cat, female_infer, male_infer),
     statistic = list(all_categorical() ~ "{n} ({p})"),
 digits = list(everything() ~ c(2)))
 

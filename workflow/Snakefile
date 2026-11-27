@@ -1,5 +1,5 @@
 
-oocytes_nms= ['own-oocyte', 'oocyte-recipient']
+oocytes_nms= ['own-oocyte', 'oocyte-recipient', 'AID']
 male_infer_nms= ['male-infertility', 'sperm-recipient']
 
 wildcard_constraints:
@@ -11,15 +11,20 @@ wildcard_constraints:
 rule all:
 	'Collect all this output.'
 	input:
-		expand('results/figures/rates-by-maternal-age-{oocytes}.pdf', oocytes= oocytes_nms),
-		expand('results/figures/mixed-glm-{oocytes}.pdf', oocytes= oocytes_nms),
+		expand('results/figures/imp-and-loss-rates-by-maternal-age-{oocytes}.pdf', oocytes= oocytes_nms),
+		expand('results/figures/imp-and-loss-mixed-glm-{oocytes}.pdf', oocytes= oocytes_nms),
 		expand('results/description/descriptive-stats-{oocytes}.txt', oocytes= oocytes_nms),
 		'results/description/descriptive-stats-all.txt',
 		expand('results/figures/biochemical-to-clinical-loss-by-maternal-age-{oocytes}.pdf', oocytes= oocytes_nms),
 		expand('results/figures/{male_infer}-biochemical-to-clinical-loss-by-maternal-age-{oocytes}.pdf', male_infer= male_infer_nms, oocytes = 'own-oocyte'),
 		expand('results/description/descriptive-stats-{exposure}-{oocytes}.txt', oocytes= oocytes_nms, exposure= ['tertiles', 'multiples']),
 		expand('results/figures/standard-lm-gest_duration-by-maternal-age-{oocytes}.pdf', oocytes= oocytes_nms),
-		'results/figures/mixed-glm-maternal_age.pdf'
+		'results/figures/biochemical-loss-mixed-glm.pdf',
+		'results/figures/all-vs-all-outcomes.pdf'
 
 
-include: "rules/analyse-data.smk"
+
+include: "rules/format_data.smk"
+include: "rules/descriptive.smk"
+include: "rules/implantation_failure_loss.smk"
+include: "rules/biochemical_loss.smk"

@@ -19,12 +19,17 @@ sPBIYlGn= c("#FAE9A0FF", "#DBD797FF", "#BCC68DFF", "#9CB484FF", "#7DA37BFF", "#5
 
 d= fread(snakemake@input[[1]], h=T)
 d$implantation_failure= as.numeric(d$Resultfetus1=='')
-d= arrange(d, Etdate) %>% group_by(lopnr) %>% mutate(transfer= row_number()) %>% ungroup()
-df= filter(d, !is.na(maternal_age), !is.na(prev_misc), !is.na(transfer) ,!is.na(liveborn))
+d= arrange(d, index_date) %>% group_by(lopnr) %>% mutate(transfer_failure= lag(cumsum(implantation_failure), default = 0)) %>% ungroup()
+d= filter(d, !is.na(maternal_age_c), !is.na(prev_misc))
+df= filter(d, !is.na(maternal_age_c), !is.na(prev_misc))
 
-m1= (glmer(implantation_failure~ maternal_age + prev_misc + transfer + liveborn + (1|lopnr), df, binomial(link = "logit")))
+if (grepl('AID', snakemake@input[[1]])) {
+m1= (glmer(implantation_failure~ maternal_age_c + prev_misc  + year_cycle_c + transfer_failure + (1|lopnr), df, binomial(link = "logit")))
 
-ci= data.frame(confint.merMod(m1, parm = c('maternal_age', 'prev_misc'), method= 'Wald'))
+} else {
+m1= (glmer(implantation_failure~ maternal_age_c + prev_misc + Incubationdays + year_transfer_c + transfer_failure + (1|lopnr), df, binomial(link = "logit")))
+}
+ci= data.frame(confint.merMod(m1, parm = c('maternal_age_c', 'prev_misc'), method= 'Wald'))
 names(ci)= c('lo95', 'up95')
 
 ci$dependent= row.names(ci)
@@ -47,9 +52,16 @@ implantation= betas
 set.seed(1234)
 df= sample_frac(df, size= 1) %>% filter(!duplicated(lopnr))
 
-m1= (glm(implantation_failure~ maternal_age + prev_misc + transfer + liveborn, data= df, family= binomial(link = "logit")))
+if (grepl('AID', snakemake@input[[1]])) {
+m1= (glm(implantation_failure~ maternal_age_c + prev_misc + year_cycle_c+ transfer_failure, data= df, family= binomial(link = "logit")))
 
-ci= data.frame(confint(m1, parm= c('maternal_age', 'prev_misc'), method= 'Wald'))
+} else {
+
+m1= (glm(implantation_failure~ maternal_age_c + prev_misc + year_transfer_c + Incubationdays + transfer_failure, data= df, family= binomial(link = "logit")))
+
+}
+
+ci= data.frame(confint(m1, parm= c('maternal_age_c', 'prev_misc'), method= 'Wald'))
 names(ci)= c('lo95', 'up95')
 
 ci$dependent= row.names(ci)
@@ -70,11 +82,17 @@ betas$outcome= "(standard)Implantation failure"
 
 implantation_st= betas
 
-df= filter(d, Resultfetus1 != '', !is.na(maternal_age), !is.na(prev_misc), !is.na(misc), !is.na(transfer) ,!is.na(liveborn))
+df= filter(d, Resultfetus1 != '', !is.na(maternal_age_c), !is.na(prev_misc), !is.na(misc))
 
-m1= (glmer(misc~ maternal_age + prev_misc + transfer + liveborn + (1|lopnr), df, binomial(link = "logit")))
 
-ci= data.frame(confint.merMod(m1, parm= c('maternal_age', 'prev_misc'), method= 'Wald'))
+if (grepl('AID', snakemake@input[[1]])) {
+
+m1= (glmer(misc~ maternal_age_c + prev_misc + year_cycle_c + transfer_failure + (1|lopnr), df, binomial(link = "logit")))
+
+} else {
+m1= (glmer(misc~ maternal_age_c + prev_misc + year_transfer_c + Incubationdays + transfer_failure + (1|lopnr), df, binomial(link = "logit")))
+}
+ci= data.frame(confint.merMod(m1, parm= c('maternal_age_c', 'prev_misc'), method= 'Wald'))
 names(ci)= c('lo95', 'up95')
 
 ci$dependent= row.names(ci)
@@ -91,17 +109,22 @@ betas= inner_join(betas, ci, by= 'dependent')
 betas$beta= exp(betas$beta)
 betas$lo95= exp(betas$lo95)
 betas$up95= exp(betas$up95)
-betas$outcome= "Miscarriage"
+betas$outcome= "Pregnancy loss"
 
 d= bind_rows(implantation, betas)
 d=bind_rows(d, implantation_st)
 
 set.seed(1234)
 df= sample_frac(df, size= 1) %>% filter(!duplicated(lopnr))
+if (grepl('AID', snakemake@input[[1]])) {
+m1= (glm(misc~ maternal_age_c + prev_misc + year_cycle_c + transfer_failure, data= df, family= binomial(link = "logit")))
 
-m1= (glm(misc~ maternal_age + prev_misc + transfer + liveborn, data= df, family= binomial(link = "logit")))
+} else {
 
-ci= data.frame(confint(m1, parm= c('maternal_age', 'prev_misc'), method= 'Wald'))
+m1= (glm(misc~ maternal_age_c + prev_misc + year_transfer_c + Incubationdays + transfer_failure, data= df, family= binomial(link = "logit")))
+}
+
+ci= data.frame(confint(m1, parm= c('maternal_age_c', 'prev_misc'), method= 'Wald'))
 names(ci)= c('lo95', 'up95')
 
 ci$dependent= row.names(ci)
@@ -118,16 +141,16 @@ betas_st= inner_join(betas_st, ci, by= 'dependent')
 betas_st$beta= exp(betas_st$beta)
 betas_st$lo95= exp(betas_st$lo95)
 betas_st$up95= exp(betas_st$up95)
-betas_st$outcome= "(standard)Miscarriage"
+betas_st$outcome= "(standard)Pregnancy loss"
 
 d= bind_rows(d, betas_st)
 
-d= filter(d, dependent %in% c('maternal_age', 'prev_misc'))
+d= filter(d, dependent %in% c('maternal_age_c', 'prev_misc'))
 
-d$dependent= with(d, ifelse(dependent== 'maternal_age', 'Maternal age', 'Previous miscarriages'))
+d$dependent= with(d, ifelse(dependent== 'maternal_age_c', 'Maternal age', 'Previous pregnancy losses'))
 
 fwrite(d, snakemake@output[[2]], sep= '\t')
-d= filter(d, outcome %in% c('Miscarriage', 'Implantation failure'))
+d= filter(d, outcome %in% c('Pregnancy loss', 'Implantation failure'))
 p1= ggplot(d, aes(x= dependent, y= beta, colour= outcome, fill= outcome)) +
   geom_pointrange(aes(ymin= lo95, ymax=up95), size = .1, fatten= 0.2,
                 position=position_dodge(0.1), shape= 21 ) +

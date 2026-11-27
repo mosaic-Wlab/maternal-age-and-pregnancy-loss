@@ -45,7 +45,7 @@ ifelse(trunc(maternal_age)> 43, 44, trunc(maternal_age)))) %>%
 
 names(misc_by_age)[1]= 'maternal_age'
 
-misc_by_age$outcome= 'Miscarriage'
+misc_by_age$outcome= 'Pregnancy loss'
 misc_by_age= rbind(misc_by_age, imp_by_age)
 
 misc_by_age$maternal_age= ifelse(misc_by_age$maternal_age== 20, '<=20', ifelse(misc_by_age$maternal_age== 44, 
@@ -193,7 +193,7 @@ misc_by_age= group_by(egg_rec_all, ifelse(trunc(maternal_age)<= 20, 20,
 
 names(misc_by_age)[1]= 'maternal_age'
 
-misc_by_age$outcome= 'Miscarriage'
+misc_by_age$outcome= 'Pregnancy loss'
 misc_by_age= rbind(misc_by_age, imp_by_age)
 
 misc_by_age$maternal_age= ifelse(misc_by_age$maternal_age== 20, '<=20', ifelse(misc_by_age$maternal_age== 44, 
